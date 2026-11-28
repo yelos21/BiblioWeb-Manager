@@ -114,7 +114,16 @@ export default async function InventarioPage({ searchParams }: Props) {
                     <tr key={l.isbn} className="hover:bg-[#F8FAF9]">
                       <td className="px-5 py-3.5 text-[#1B2D27]">{l.isbn}</td>
                       <td className="px-5 py-3.5">
-                        <p className="font-semibold text-[#1B2D27]">{l.titulo}</p>
+                        {l.id === null ? (
+                          <p className="font-semibold text-[#1B2D27]">{l.titulo}</p>
+                        ) : (
+                          <Link
+                            href={`/inventario/${l.id}`}
+                            className="font-semibold text-[#1B2D27] hover:text-[#1D5C4B] hover:underline"
+                          >
+                            {l.titulo}
+                          </Link>
+                        )}
                         <p className="text-xs text-[#7A8B85]">{autores.join(", ") || "—"}</p>
                       </td>
                       <td className="px-5 py-3.5 text-[#1B2D27]">{nombreCategoria.get(l.idCategoria) ?? "—"}</td>
