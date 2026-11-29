@@ -27,6 +27,48 @@ class PrestamoRepository {
         const fila = await db.prestamo.findFirst({where: {idEjemplar, fechaDevolucion: null} });
          return fila ? this.aDominio(fila): null;
     }
+
+    
+
+
+    async buscarAbiertos(texto: string, limite: number = 8, db: Db = prisma): Promise<Prestamo[]> {
+        const q = texto.trim();
+        if (!q) return [];
+
+        const credencial = /^\d{1,9}$/.test(q) ? Number(q) : null;
+        const palabras = q.split(/\s+/).filter(Boolean);
+
+        const filas = await db.prestamo.findMany({
+            where: {
+                fechaDevolucion: null,
+                OR: [
+                    { ejemplar: { codigoInventario: { contains: q, mode: "insensitive" } } },
+                    { ejemplar: { libro: { titulo: { contains: q, mode: "insensitive" } } } },
+                    {
+                        cliente: {
+                            OR: [
+
+                                {
+                                    AND: palabras.map((p) => ({
+                                        OR: [
+                                            { nombres: { contains: p, mode: "insensitive" as const } },
+                                            { apellidos: { contains: p, mode: "insensitive" as const } },
+                                            { identificacion: { contains: p, mode: "insensitive" as const } },
+                                        ],
+                                    })),
+                                },
+                                ...(credencial !== null ? [{ credencial }] : []),
+                            ],
+                        },
+                    },
+                ],
+            },
+            orderBy: [{ fechaVencimiento: "asc" }, { id: "asc" }],
+            take: Math.min(Math.max(limite, 1), 20),
+        });
+        return filas.map((f) => this.aDominio(f));
+    }
+
     async listarVencidos(hoy: Date = new Date(), db: Db = prisma): Promise<Prestamo[]> {
         const filas = await db.prestamo.findMany({
         where: { fechaDevolucion: null, fechaVencimiento: { lt: fechaCalendario(hoy) } },

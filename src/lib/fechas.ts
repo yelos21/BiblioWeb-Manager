@@ -14,7 +14,7 @@ export function SumarDias(fecha: Date, dias: number):Date {
     return r; 
 }
 
-export function diasEntre(desde: Date, hasta: Date):number { 
+export function diasEntre(desde: Date, hasta: Date):number {
 
-    return Math.round((hasta.getTime() - desde.getTime() / 86_400_000));
+    return Math.round((hasta.getTime() - desde.getTime()) / 86_400_000);
 }
