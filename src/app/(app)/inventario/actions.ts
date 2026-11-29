@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { prisma } from "@/lib/prisma";
+import { prisma, opcionesTransaccion } from "@/lib/prisma";
 import { requirePermiso } from "@/lib/session";
 import { registrarAuditoria } from "@/lib/Auditoria";
 import { ubicaciones } from "@/lib/ubicaciones";
@@ -177,7 +177,7 @@ export async function crearLibro(input: DatosFormularioLibro): Promise<CrearLibr
       );
 
       return { id: completo.idPersistido, ejemplares: completo.listaEjemplares.length };
-    });
+    }, opcionesTransaccion);
 
     revalidatePath("/inventario");
     return { ok: true, ...resultado };

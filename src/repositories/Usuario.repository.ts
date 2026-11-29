@@ -1,6 +1,6 @@
 import "server-only"
 import { Prisma } from "@/generated/prisma/client"
-import { prisma } from "@/lib/prisma"
+import { prisma, opcionesTransaccion } from "@/lib/prisma"
 import { Usuario } from "@/models/Usuario"
 import { Rol } from "@/models/Rol"
 import { Permiso } from "@/models/Permiso"
@@ -74,10 +74,12 @@ class UsuarioRepository {
 
     
     async guardar(usuario: Usuario, db: Db | typeof prisma = prisma): Promise<Usuario> {
-        if ("$transaction" in db) {
-            return db.$transaction((tx) => this.guardarEn(usuario, tx));
+        // El TransactionClient también expone `$transaction`; solo abrimos una
+        // transacción nueva cuando recibimos el cliente global.
+        if (db === prisma) {
+            return prisma.$transaction((tx) => this.guardarEn(usuario, tx), opcionesTransaccion);
         }
-        return this.guardarEn(usuario, db);
+        return this.guardarEn(usuario, db as Db);
     }
 
     private async guardarEn(usuario: Usuario, db: Db): Promise<Usuario> {

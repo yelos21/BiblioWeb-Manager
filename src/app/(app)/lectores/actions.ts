@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { prisma } from "@/lib/prisma";
+import { prisma, opcionesTransaccion } from "@/lib/prisma";
 import { requirePermiso } from "@/lib/session";
 import { registrarAuditoria } from "@/lib/Auditoria";
 import { tiposDocumento } from "@/lib/documentos";
@@ -133,7 +133,7 @@ export async function crearLector(input: DatosLector): Promise<CrearLectorResult
         tx,
       );
       return { id: g.id, credencial: g.credencial };
-    });
+    }, opcionesTransaccion);
 
     revalidatePath("/lectores");
     return { ok: true, id: guardado.id, credencial: guardado.credencial };
@@ -201,7 +201,7 @@ export async function editarLector(id: number, input: DatosLector): Promise<Edit
         },
         tx,
       );
-    });
+    }, opcionesTransaccion);
 
     revalidatePath("/lectores");
     revalidatePath(`/lectores/${id}`);

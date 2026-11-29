@@ -1,14 +1,18 @@
+
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import EncabezadoPagina from "@/components/layout/EncabezadoPagina";
 import Button from "@/components/ui/button";
 import Chip, { type TonoChip } from "@/components/ui/Chip";
 import { fechaDia } from "@/lib/formato";
+import { codigosDePermisos } from "@/lib/permisos";
 import { requirePermiso } from "@/lib/session";
 import type { EstadoEjemplar, EstadoFisico } from "@/models/Enums";
 import { categoriaRepository } from "@/repositories/Categoria.repository";
 import { editorialRepository } from "@/repositories/Editorial.repository";
 import { libroRepository } from "@/repositories/Libro.repository";
+import AccionesEjemplar from "./AccionesEjemplar";
+import AgregarEjemplares from "./AgregarEjemplares";
 
 export const instant = false;
 
@@ -62,7 +66,8 @@ const th = "px-5 py-3";
 const td = "px-5 py-3.5";
 
 export default async function DetalleLibroPage({ params }: Props) {
-  await requirePermiso("catalogo.ver");
+  const { usuario } = await requirePermiso("catalogo.ver");
+  const puedeGestionar = codigosDePermisos(usuario).includes("catalogo.gestionar");
 
   const { id: idParam } = await params;
   const id = Number(idParam);
@@ -87,9 +92,12 @@ export default async function DetalleLibroPage({ params }: Props) {
         seccion={`ISBN ${libro.isbn}`}
         titulo={libro.titulo}
         acciones={
-          <Button href="/inventario" variant="secondary">
-            Volver
-          </Button>
+          <div className="flex gap-3">
+            {puedeGestionar && <AgregarEjemplares idLibro={id} />}
+            <Button href="/inventario" variant="secondary">
+              Volver
+            </Button>
+          </div>
         }
       />
 
@@ -114,7 +122,7 @@ export default async function DetalleLibroPage({ params }: Props) {
               <p className="px-5 py-8 text-center text-sm text-[#7A8B85]">Este libro todavía no tiene ejemplares.</p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[680px] text-left text-sm">
+                <table className="w-full min-w-[780px] text-left text-sm">
                   <thead>
                     <tr className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#A3B0AB]">
                       <th className={th}>Código</th>
@@ -122,6 +130,7 @@ export default async function DetalleLibroPage({ params }: Props) {
                       <th className={th}>Estado físico</th>
                       <th className={th}>Adquirido</th>
                       <th className={th}>Estado</th>
+                      {puedeGestionar && <th className={`${th} text-right`}>Acciones</th>}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#EEF2F0]">
@@ -139,6 +148,19 @@ export default async function DetalleLibroPage({ params }: Props) {
                               <p className="mt-1 text-xs text-[#7A8B85]">{e.motivoBaja}</p>
                             )}
                           </td>
+                          {puedeGestionar && (
+                            <td className={`${td} text-right`}>
+                              {e.id !== null && (
+                                <AccionesEjemplar
+                                  id={e.id}
+                                  codigo={e.codigoInventario}
+                                  ubicacion={e.ubicacion}
+                                  estadoFisico={e.estadoFisico}
+                                  estado={e.estado}
+                                />
+                              )}
+                            </td>
+                          )}
                         </tr>
                       );
                     })}

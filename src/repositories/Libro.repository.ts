@@ -1,6 +1,6 @@
 import "server-only"
 import { Prisma } from "@/generated/prisma/client"
-import { prisma } from "@/lib/prisma"
+import { prisma, opcionesTransaccion } from "@/lib/prisma"
 import { Libro } from "@/models/Libro"
 import { Autor } from "@/models/Autor"
 import { ejemplarRepository } from "@/repositories/Ejemplar.repository"
@@ -91,10 +91,13 @@ class LibroRepository {
     }
 
     async guardar(libro: Libro, db: Db | typeof prisma = prisma): Promise<Libro> {
-        if ("$transaction" in db) {
-            return db.$transaction((tx) => this.guardarEn(libro, tx));
+        // `db` puede ser el cliente global o un TransactionClient. El
+        // TransactionClient también expone `$transaction`, así que no sirve
+        // comprobar su existencia: solo abrimos transacción con el cliente global.
+        if (db === prisma) {
+            return prisma.$transaction((tx) => this.guardarEn(libro, tx), opcionesTransaccion);
         }
-        return this.guardarEn(libro, db);
+        return this.guardarEn(libro, db as Db);
     }
 
     async eliminar(id: number, db: Db = prisma): Promise<void> {
