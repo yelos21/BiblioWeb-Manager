@@ -1,3 +1,5 @@
+
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Pencil } from "lucide-react";
 import type { ReactNode } from "react";
@@ -82,7 +84,9 @@ export default async function FichaLectorPage({ params, searchParams }: Props) {
   const cliente = await clienteRepository.buscarPorId(id);
   if (!cliente) notFound();
 
-  const puedeGestionar = codigosDePermisos(usuario).includes("lectores.gestionar");
+  const codigos = codigosDePermisos(usuario);
+  const puedeGestionar = codigos.includes("lectores.gestionar");
+  const puedeVerMultas = codigos.includes("multas.ver");
 
   const [multas, historial, totalPendiente] = await Promise.all([
     multaRepository.listarPorCliente(id),
@@ -270,12 +274,28 @@ export default async function FichaLectorPage({ params, searchParams }: Props) {
             {multasPendientes > 0 && (
               <p className="mt-1 text-xs text-[#7A8B85]">Total por pagar: {dinero(totalPendiente)}</p>
             )}
+            {puedeVerMultas && multas.length > 0 && (
+              <Link
+                href={`/multas?cliente=${id}`}
+                className="mt-2 inline-block text-xs font-semibold text-[#1D5C4B] hover:underline"
+              >
+                Ver multas
+              </Link>
+            )}
           </div>
           <div className="rounded-2xl border border-[#DDE4E0] bg-white p-5 shadow-sm">
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#A3B0AB]">
               Sanciones vigentes
             </p>
             <p className="font-display mt-1 text-3xl text-[#1B2D27]">{sancionesVigentes}</p>
+            {puedeVerMultas && sancionesVigentes > 0 && (
+              <Link
+                href={`/sanciones?cliente=${id}`}
+                className="mt-2 inline-block text-xs font-semibold text-[#1D5C4B] hover:underline"
+              >
+                Ver sanciones
+              </Link>
+            )}
           </div>
         </aside>
       </div>

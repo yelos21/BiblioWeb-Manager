@@ -1,6 +1,8 @@
 import {
     BookPlus,
     LayoutGrid,
+    Receipt,
+    ShieldAlert,
     Table,
     Undo2,
     UserCog,
@@ -23,6 +25,8 @@ export const enlaces: Enlace[] = [
   { href: "/lectores", etiqueta: "Usuarios lectores", titulo: "Usuarios lectores", icono: Users, permiso: "lectores.ver" },
   { href: "/personal", etiqueta: "Personal bibliotecario", titulo: "Personal bibliotecario", icono: UserCog, permiso: "personal.ver" },
   { href: "/devoluciones", etiqueta: "Devoluciones", titulo: "Devolución de libro", icono: Undo2, permiso: "devoluciones.registrar" },
+  { href: "/multas", etiqueta: "Multas", titulo: "Multas", icono: Receipt, permiso: "multas.ver" },
+  { href: "/sanciones", etiqueta: "Sanciones", titulo: "Sanciones vigentes", icono: ShieldAlert, permiso: "multas.ver" },
   { href: "/inventario", etiqueta: "Inventario", titulo: "Gestión de inventario", icono: Table, permiso: "catalogo.gestionar" },
 ];
 
