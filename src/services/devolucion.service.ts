@@ -33,6 +33,8 @@ export type ResultadoDevolucion =
       codigo: string;
       titulo: string;
       lector: string;
+      emailLector: string | null;
+      fechaDevolucion: Date;
       diasRetraso: number;
       multa: number | null;
       sancionHasta: Date | null;
@@ -182,6 +184,8 @@ export async function registrarDevolucion(entrada: EntradaDevolucion): Promise<R
         codigo: ejemplar.codigoInventario,
         titulo: libro?.titulo ?? "—",
         lector: cliente?.nombre ?? "—",
+        emailLector: cliente?.email ?? null,
+        fechaDevolucion,
         diasRetraso: guardada.diasRetraso,
         multa: multaMonto,
         sancionHasta,

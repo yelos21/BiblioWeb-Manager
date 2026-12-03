@@ -116,6 +116,14 @@ class PrestamoRepository {
         return filas.map((f) => this.aDominio(f));
     }
 
+    async listarQueVencenEl(dia: Date, db: Db = prisma): Promise<Prestamo[]> {
+        const filas = await db.prestamo.findMany({
+            where: { fechaDevolucion: null, fechaVencimiento: fechaCalendario(dia) },
+            orderBy: { id: "asc" },
+        });
+        return filas.map((f) => this.aDominio(f));
+    }
+
     async listarPorCliente(
         idCliente: number,
         opciones: { soloAbiertos?: boolean } = {},

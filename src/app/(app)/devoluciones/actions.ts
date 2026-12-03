@@ -1,7 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { dinero, fechaDia } from "@/lib/formato";
+import { notificarDevolucion } from "@/services/notificacion.service";
 import { requirePermiso } from "@/lib/session";
 import type { EstadoFisico } from "@/models/Enums";
 import { buscarPrestamosAbiertos, registrarDevolucion } from "@/services/devolucion.service";
@@ -106,6 +108,20 @@ export async function crearDevolucion(input: DatosDevolucion): Promise<CrearDevo
     idUsuario: usuario.id,
   });
   if (!resultado.ok) return resultado;
+
+  // El correo sale después de responder: si Resend falla, la devolución ya está guardada.
+  after(() =>
+    notificarDevolucion({
+      email: resultado.emailLector,
+      lector: resultado.lector,
+      titulo: resultado.titulo,
+      codigo: resultado.codigo,
+      fecha: resultado.fechaDevolucion,
+      diasRetraso: resultado.diasRetraso,
+      multa: resultado.multa,
+      sancionHasta: resultado.sancionHasta,
+    }),
+  );
 
   revalidatePath("/devoluciones");
   revalidatePath("/prestamos");
