@@ -8,11 +8,8 @@ import { multaRepository } from "@/repositories/Multa.repository"
 
 type Db = Prisma.TransactionClient;
 
-/**
- * Cada Cliente sale con lo que necesitan estado, puedePedirPrestado() y tieneMultasPendientes():
- * todas sus sanciones, solo sus prestamos abiertos y solo sus multas pendientes.
- * Para el historial completo usa prestamoRepository.listarPorCliente y multaRepository.listarPorCliente.
- */
+
+
 const incluir = {
     sanciones: { orderBy: [{ fechaInicio: "desc" }, { id: "desc" }] },
     prestamos: { where: { fechaDevolucion: null } },
@@ -65,6 +62,10 @@ class ClienteRepository {
             include: incluir,
         });
         return fila ? this.aDominio(fila) : null;
+    }
+
+    async contar(db: Db = prisma): Promise<number> {
+        return db.cliente.count();
     }
 
     async listar(

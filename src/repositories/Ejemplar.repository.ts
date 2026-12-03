@@ -1,7 +1,8 @@
 import "server-only"
-import { prisma, opcionesTransaccion } from "@/lib/prisma"
+import { prisma } from "@/lib/prisma"
 import  { Prisma, Ejemplar as FilaEjemplar } from "@/generated/prisma/client"
 import { Ejemplar } from "@/models/Ejemplar"
+import type { EstadoEjemplar } from "@/models/Enums"
 
 type Db = Prisma.TransactionClient;
 
@@ -26,6 +27,14 @@ class EjemplarRepository{
             orderBy: { numeroCopia: "asc" },
         });
         return filas.map((f) => this.aDominio(f));
+    }
+
+
+    async contarPorEstado(db: Db = prisma): Promise<Record<EstadoEjemplar, number>> {
+        const grupos = await db.ejemplar.groupBy({ by: ["estado"], _count: { _all: true } });
+        const cuentas: Record<EstadoEjemplar, number> = { DISPONIBLE: 0, PRESTADO: 0, EN_REPARACION: 0, BAJA: 0 };
+        for (const g of grupos) cuentas[g.estado] = g._count._all;
+        return cuentas;
     }
 
     async crear(ejemplar: Ejemplar, db: Db = prisma): Promise<Ejemplar> {
@@ -56,13 +65,11 @@ class EjemplarRepository{
 
     /** Crea varios ejemplares en una sola transaccion (si no recibe una, abre la suya). */
     async crearVarios(ejemplares: Ejemplar[], db: Db | typeof prisma = prisma): Promise<Ejemplar[]> {
-        // El TransactionClient también expone `$transaction`; solo abrimos una
-        // transacción nueva cuando recibimos el cliente global.
-        if (db === prisma) {
-            return prisma.$transaction((tx) => this.crearVarios(ejemplares, tx), opcionesTransaccion);
+        if ("$transaction" in db) {
+            return db.$transaction((tx) => this.crearVarios(ejemplares, tx));
         }
         const creados: Ejemplar[] = [];
-        for (const e of ejemplares) creados.push(await this.crear(e, db as Db));
+        for (const e of ejemplares) creados.push(await this.crear(e, db));
         return creados;
     }
 

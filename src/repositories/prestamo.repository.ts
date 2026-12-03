@@ -28,9 +28,10 @@ class PrestamoRepository {
          return fila ? this.aDominio(fila): null;
     }
 
-    
-
-
+    /**
+     * Busca préstamos abiertos por código del ejemplar, título del libro o datos del lector
+     * (nombre, apellido, documento o credencial). Los más próximos a vencer salen primero.
+     */
     async buscarAbiertos(texto: string, limite: number = 8, db: Db = prisma): Promise<Prestamo[]> {
         const q = texto.trim();
         if (!q) return [];
@@ -47,7 +48,7 @@ class PrestamoRepository {
                     {
                         cliente: {
                             OR: [
-
+                                // Cada palabra debe aparecer en nombres, apellidos o documento: "Lucía Torres" funciona.
                                 {
                                     AND: palabras.map((p) => ({
                                         OR: [
@@ -65,6 +66,44 @@ class PrestamoRepository {
             },
             orderBy: [{ fechaVencimiento: "asc" }, { id: "asc" }],
             take: Math.min(Math.max(limite, 1), 20),
+        });
+        return filas.map((f) => this.aDominio(f));
+    }
+
+    async contarAbiertos(db: Db = prisma): Promise<number> {
+        return db.prestamo.count({ where: { fechaDevolucion: null } });
+    }
+
+    /** Préstamos abiertos cuya fecha de vencimiento ya pasó. */
+    async contarVencidos(hoy: Date = new Date(), db: Db = prisma): Promise<number> {
+        return db.prestamo.count({
+            where: { fechaDevolucion: null, fechaVencimiento: { lt: fechaCalendario(hoy) } },
+        });
+    }
+
+    /** Préstamos abiertos que vencen justo hoy. */
+    async contarQueVencenHoy(hoy: Date = new Date(), db: Db = prisma): Promise<number> {
+        return db.prestamo.count({
+            where: { fechaDevolucion: null, fechaVencimiento: fechaCalendario(hoy) },
+        });
+    }
+
+    /** Préstamos abiertos, los de vencimiento más cercano primero (incluye los ya vencidos). */
+    async listarAbiertosPorVencimiento(limite: number = 5, db: Db = prisma): Promise<Prestamo[]> {
+        const filas = await db.prestamo.findMany({
+            where: { fechaDevolucion: null },
+            orderBy: [{ fechaVencimiento: "asc" }, { id: "asc" }],
+            take: Math.min(Math.max(limite, 1), 50),
+        });
+        return filas.map((f) => this.aDominio(f));
+    }
+
+    /** Últimos préstamos cerrados, por fecha de devolución. */
+    async listarDevueltosRecientes(limite: number = 5, db: Db = prisma): Promise<Prestamo[]> {
+        const filas = await db.prestamo.findMany({
+            where: { fechaDevolucion: { not: null } },
+            orderBy: [{ fechaDevolucion: "desc" }, { id: "desc" }],
+            take: Math.min(Math.max(limite, 1), 50),
         });
         return filas.map((f) => this.aDominio(f));
     }
