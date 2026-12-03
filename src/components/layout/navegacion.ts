@@ -3,6 +3,7 @@ import {
     LayoutGrid,
     Receipt,
     ScrollText,
+    FileText,
     ShieldAlert,
     Table,
     Undo2,
@@ -30,6 +31,7 @@ export const enlaces: Enlace[] = [
   { href: "/sanciones", etiqueta: "Sanciones", titulo: "Sanciones vigentes", icono: ShieldAlert, permiso: "multas.ver" },
   { href: "/inventario", etiqueta: "Inventario", titulo: "Gestión de inventario", icono: Table, permiso: "catalogo.gestionar" },
   { href: "/auditoria", etiqueta: "Auditoría", titulo: "Auditoría", icono: ScrollText, permiso: "auditoria.ver" },
+  { href: "/reportes", etiqueta: "Reportes", titulo: "Reportes", icono: FileText, permiso: "reportes.ver" },
 ];
 
 export type UsuarioNavegacion = {

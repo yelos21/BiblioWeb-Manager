@@ -33,6 +33,7 @@ const ACCIONES: Record<string, { etiqueta: string; tono: TonoChip }> = {
   LEVANTAR: { etiqueta: "Levantar sanción", tono: "ambar" },
   CAMBIAR_ROL: { etiqueta: "Cambio de rol", tono: "ambar" },
   CAMBIAR_PERMISOS: { etiqueta: "Cambio de permisos", tono: "ambar" },
+  GENERAR: { etiqueta: "Generar reporte", tono: "gris" },
 };
 
 const ENTIDADES: Record<string, { etiqueta: string; ruta?: string }> = {
@@ -44,6 +45,7 @@ const ENTIDADES: Record<string, { etiqueta: string; ruta?: string }> = {
   devolucion: { etiqueta: "Devolución" },
   multa: { etiqueta: "Multa" },
   sancion: { etiqueta: "Sanción" },
+  reporte: { etiqueta: "Reporte", ruta: "/reportes" },
 };
 
 // El formulario manda fechas AAAA-MM-DD. La biblioteca opera en hora de Ciudad de México
