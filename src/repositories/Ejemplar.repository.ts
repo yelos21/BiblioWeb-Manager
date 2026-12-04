@@ -1,5 +1,5 @@
 import "server-only"
-import { prisma } from "@/lib/prisma"
+import { prisma, opcionesTransaccion } from "@/lib/prisma"
 import  { Prisma, Ejemplar as FilaEjemplar } from "@/generated/prisma/client"
 import { Ejemplar } from "@/models/Ejemplar"
 import type { EstadoEjemplar } from "@/models/Enums"
@@ -65,8 +65,11 @@ class EjemplarRepository{
 
     /** Crea varios ejemplares en una sola transaccion (si no recibe una, abre la suya). */
     async crearVarios(ejemplares: Ejemplar[], db: Db | typeof prisma = prisma): Promise<Ejemplar[]> {
-        if ("$transaction" in db) {
-            return db.$transaction((tx) => this.crearVarios(ejemplares, tx));
+        // El TransactionClient también expone `$transaction`; comprobar su
+        // existencia abriría una transacción anidada. Solo abrimos una nueva
+        // cuando recibimos el cliente global.
+        if (db === prisma) {
+            return prisma.$transaction((tx) => this.crearVarios(ejemplares, tx), opcionesTransaccion);
         }
         const creados: Ejemplar[] = [];
         for (const e of ejemplares) creados.push(await this.crear(e, db));
